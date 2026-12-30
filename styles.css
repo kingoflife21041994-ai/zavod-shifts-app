@@ -6,7 +6,6 @@
   --other-month: #94a3b8;
   --border: #e2e8f0;
 
-  /* Цвета смен из макета */
   --morning-bg: #2f80ed;
   --night-bg: #374151;
   --rest-bg: #22c55e;
@@ -31,7 +30,6 @@ body {
   padding: 12px 14px 24px;
 }
 
-/* Шапка */
 .top-bar {
   display: flex;
   align-items: center;
@@ -75,7 +73,6 @@ body {
   background: var(--surface);
 }
 
-/* Селектор смены справа */
 .shift-picker {
   position: relative;
   display: inline-flex;
@@ -152,11 +149,6 @@ body {
   color: #1d4ed8;
 }
 
-/* Календарь */
-.calendar-card {
-  background: var(--bg);
-}
-
 .weekdays {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
@@ -215,7 +207,6 @@ body {
   font-weight: 500;
 }
 
-/* Кружочек с цветом типа смены на выбранном/сегодняшнем дне */
 .day-cell.today .day-num,
 .day-cell.selected .day-num {
   color: #ffffff;
@@ -262,7 +253,6 @@ body {
 .type-rest .day-pill    { background: var(--rest-bg); }
 .type-off .day-pill     { background: var(--off-bg); }
 
-/* Нижняя плашка выбранной даты */
 .selected-info {
   margin-top: 14px;
   padding: 12px 14px;
