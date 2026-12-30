@@ -5,15 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>График смен</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <link rel="stylesheet" href="styles.css?v=6" />
+  <link rel="stylesheet" href="styles.css?v=7" />
 </head>
 <body>
   <div class="app">
     <header class="top-bar">
       <div class="month-nav">
-        <button class="nav-btn" id="prev-month" type="button" aria-label="Предыдущий месяц">‹</button>
         <h1 class="month-title" id="month-title">Декабрь 2026</h1>
-        <button class="nav-btn" id="next-month" type="button" aria-label="Следующий месяц">›</button>
       </div>
 
       <div class="shift-picker" id="shift-picker">
@@ -44,8 +42,22 @@
 
       <div class="days-grid" id="days-grid"></div>
     </main>
+
+    <nav class="bottom-nav" aria-label="Навигация по месяцам">
+      <button class="arrow-btn arrow-prev" id="prev-month" type="button" aria-label="Предыдущий месяц">
+        <svg viewBox="0 0 80 150" aria-hidden="true">
+          <path d="M72 8 L10 75 L72 142" />
+        </svg>
+      </button>
+
+      <button class="arrow-btn arrow-next" id="next-month" type="button" aria-label="Следующий месяц">
+        <svg viewBox="0 0 80 150" aria-hidden="true">
+          <path d="M8 8 L70 75 L8 142" />
+        </svg>
+      </button>
+    </nav>
   </div>
 
-  <script src="app.js?v=6"></script>
+  <script src="app.js?v=7"></script>
 </body>
 </html>
