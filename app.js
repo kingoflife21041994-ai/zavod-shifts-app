@@ -38,8 +38,12 @@ const SHIFT_KEY = "zavod_shift_number";
 let currentShift = "4";
 
 const now = new Date();
-let viewYear = now.getFullYear();
-let viewMonth = now.getMonth();
+const todayYear = now.getFullYear();
+const todayMonth = now.getMonth();
+const todayDay = now.getDate();
+
+let viewYear = todayYear;
+let viewMonth = todayMonth;
 
 const picker = document.getElementById("shift-picker");
 const shiftBtn = document.getElementById("shift-btn");
@@ -73,12 +77,8 @@ function setShift(val, save = true) {
   renderCalendar();
 }
 
-function isSameDay(a, b) {
-  return (
-    a.getFullYear() === b.getFullYear() &&
-    a.getMonth() === b.getMonth() &&
-    a.getDate() === b.getDate()
-  );
+function isTodayDate(y, m, d) {
+  return y === todayYear && m === todayMonth && d === todayDay;
 }
 
 function formatMonthTitle(year, month) {
@@ -99,6 +99,16 @@ function changeMonth(delta) {
     viewYear += 1;
   }
   renderCalendar();
+}
+
+function lockTodayHighlight() {
+  daysGrid.querySelectorAll(".day-cell.selected").forEach((el) => {
+    el.classList.remove("selected");
+  });
+  daysGrid.querySelectorAll(".day-cell").forEach((el) => {
+    const isRealToday = el.dataset.today === "1";
+    el.classList.toggle("today", isRealToday);
+  });
 }
 
 function renderCalendar() {
@@ -126,21 +136,39 @@ function renderCalendar() {
       cellDate = new Date(viewYear, viewMonth, i - startOffset + 1);
     }
 
+    const y = cellDate.getFullYear();
+    const m = cellDate.getMonth();
+    const d = cellDate.getDate();
+    const isRealToday = isTodayDate(y, m, d);
+
     const info = getShiftInfo(cellDate, currentShift);
     const cell = document.createElement("div");
     cell.className = `day-cell type-${info.key}`;
     if (isOtherMonth) cell.classList.add("other-month");
-    if (isSameDay(cellDate, now)) cell.classList.add("today");
+    if (isRealToday) {
+      cell.classList.add("today");
+      cell.dataset.today = "1";
+    }
 
     cell.innerHTML = `
-      <span class="day-num">${cellDate.getDate()}</span>
+      <span class="day-num">${d}</span>
       <span class="day-pill">${info.label}</span>
     `;
 
     daysGrid.appendChild(cell);
   }
+
+  lockTodayHighlight();
 }
 
+// Блокируем любые попытки переставить рамку при клике по сетке
+daysGrid.addEventListener("click", (e) => {
+  e.preventDefault();
+  e.stopPropagation();
+  lockTodayHighlight();
+});
+
+// Запрет масштабирования щипком и двойным тапом
 document.addEventListener("gesturestart", (e) => e.preventDefault(), { passive: false });
 document.addEventListener("gesturechange", (e) => e.preventDefault(), { passive: false });
 document.addEventListener("gestureend", (e) => e.preventDefault(), { passive: false });
