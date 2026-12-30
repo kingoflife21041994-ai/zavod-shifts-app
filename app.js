@@ -18,12 +18,17 @@ const CYCLE = [
 ];
 
 const BASE_UTC = Date.UTC(2026, 11, 1);
-const SHIFT_OFFSETS = { "1": 2, "2": 4, "3": 6, "4": 0 };
+const SHIFT_OFFSETS = {
+  "1": 2, // 5–6 янв 2027: Утро
+  "2": 6, // 1–2 янв 2027: Утро
+  "3": 4, // 3–4 янв 2027: Утро
+  "4": 0  // эталон из декабрьского графика (1 дек 2026: Ночь)
+};
 
 function getShiftInfo(date, shiftNumber) {
   const dayUtc = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate());
   const diffDays = Math.round((dayUtc - BASE_UTC) / 86400000);
-  const offset = SHIFT_OFFSETS[String(shiftNumber)] || 0;
+  const offset = SHIFT_OFFSETS[String(shiftNumber)] ?? 0;
   const idx = (((diffDays + offset) % CYCLE.length) + CYCLE.length) % CYCLE.length;
   return CYCLE[idx];
 }
