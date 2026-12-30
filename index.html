@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>График смен</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <link rel="stylesheet" href="styles.css?v=5" />
+  <link rel="stylesheet" href="styles.css?v=6" />
 </head>
 <body>
   <div class="app">
@@ -31,7 +31,7 @@
       </div>
     </header>
 
-    <main class="calendar-card">
+    <main class="calendar-card" id="calendar-card">
       <div class="weekdays">
         <div class="weekday">Пн</div>
         <div class="weekday">Вт</div>
@@ -44,16 +44,8 @@
 
       <div class="days-grid" id="days-grid"></div>
     </main>
-
-    <footer class="selected-info" id="selected-info">
-      <span id="selected-date-text">30 декабря</span>
-      <span class="dot">•</span>
-      <span id="selected-shift-text">Смена 4</span>
-      <span class="dot">•</span>
-      <strong id="selected-type-text">Утро</strong>
-    </footer>
   </div>
 
-  <script src="app.js?v=5"></script>
+  <script src="app.js?v=6"></script>
 </body>
 </html>
