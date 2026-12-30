@@ -8,89 +8,515 @@
   <style>
     :root {
       --bg: #ffffff;
-      --panel: #ffffff;
-      --text: #111827;
-      --border: #d1d5db;
-      --hover: #f3f4f6;
-      --active-bg: #e5e7eb;
+      --surface: #f8fafc;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --accent: #0f172a;
+      --accent-soft: #eef2ff;
+      --accent-text: #1e3a8a;
+      --weekend: #dc2626;
     }
-    * { box-sizing: border-box; }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
     }
-    header {
+
+    .app {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 14px 16px 28px;
+    }
+
+    /* Верхняя панель: справа "Смена [кнопка]" */
+    .top-bar {
       display: flex;
       align-items: center;
       justify-content: flex-end;
-      padding: 12px 16px;
-      background: var(--panel);
-      border-bottom: 1px solid var(--border);
+      min-height: 44px;
+      margin-bottom: 14px;
     }
+
     .shift-picker {
       position: relative;
       display: inline-flex;
       align-items: center;
       gap: 10px;
     }
+
     .shift-label {
-      font-size: 17px;
+      font-size: 16px;
       font-weight: 500;
       color: var(--text);
     }
-    #shift-btn {
-      min-width: 44px;
+
+    .shift-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-width: 46px;
       height: 36px;
       padding: 0 12px;
       border-radius: 10px;
-      border: 1px solid var(--border);
+      border: 1px solid #cbd5e1;
       background: var(--bg);
       color: var(--text);
-      font-size: 17px;
-      font-weight: 600;
+      font-size: 16px;
+      font-weight: 700;
       cursor: pointer;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
     }
+
+    .shift-btn:active {
+      transform: scale(0.97);
+    }
+
     .dropdown {
       display: none;
       position: absolute;
       top: calc(100% + 6px);
       right: 0;
-      min-width: 64px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+      min-width: 58px;
       padding: 4px;
-      z-index: 20;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+      background: var(--bg);
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.14);
+      z-index: 30;
     }
+
     .dropdown.open {
       display: flex;
       flex-direction: column;
       gap: 2px;
     }
+
     .shift-option {
       border: 0;
+      border-radius: 8px;
+      padding: 8px 12px;
       background: transparent;
       color: var(--text);
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 600;
-      padding: 8px 14px;
-      border-radius: 8px;
+      cursor: pointer;
       text-align: center;
+    }
+
+    .shift-option:hover {
+      background: var(--surface);
+    }
+
+    .shift-option.active {
+      background: var(--accent-soft);
+      color: var(--accent-text);
+    }
+
+    /* Карточка календаря */
+    .calendar-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+      box-shadow: 0 4px 18px rgba(15, 23, 42, 0.04);
+    }
+
+    .calendar-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .month-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      text-transform: capitalize;
+      color: var(--text);
+      text-align: center;
+      flex: 1;
+    }
+
+    .nav-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .nav-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 18px;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .nav-btn:active {
+      background: var(--surface);
+    }
+
+    .today-btn {
+      height: 36px;
+      padding: 0 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
       cursor: pointer;
     }
-    .shift-option:hover {
-      background: var(--hover);
+
+    .weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      margin-bottom: 6px;
     }
-    .shift-option.active {
-      background: var(--active-bg);
+
+    .weekday {
+      text-align: center;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      padding: 6px 0;
+    }
+
+    .weekday.weekend {
+      color: var(--weekend);
+    }
+
+    .days-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+    }
+
+    .day-cell {
+      aspect-ratio: 1 / 1.08;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      cursor: pointer;
+      padding: 4px;
+    }
+
+    .day-cell:hover {
+      background: var(--surface);
+    }
+
+    .day-cell.other-month {
+      color: #cbd5e1;
+    }
+
+    .day-cell.weekend .day-num {
+      color: var(--weekend);
+    }
+
+    .day-cell.other-month.weekend .day-num {
+      color: #fca5a5;
+    }
+
+    .day-cell.today {
+      border-color: #94a3b8;
+      background: var(--surface);
+    }
+
+    .day-cell.selected {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .day-cell.selected .day-num {
+      color: #ffffff;
+    }
+
+    .day-num {
+      font-size: 15px;
+      font-weight: 600;
+      line-height: 1.1;
+    }
+
+    .day-slot {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--muted);
+      min-height: 12px;
+    }
+
+    .day-cell.selected .day-slot {
+      color: rgba(255, 255, 255, 0.8);
+    }
+
+    .selected-info {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 14px;
+      color: var(--text);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .selected-info span {
+      color: var(--muted);
+      font-size: 13px;
     }
   </style>
 </head>
 <body>
-  <header>
-    <div class="shift-picker" id="shift-picker">
-      <span class="shift-label">Смена</span>
-      <button id="shift-btn" type="button" aria
+  <div class="app">
+    <div class="top-bar">
+      <div class="shift-picker" id="shift-picker">
+        <span class="shift-label">Смена</span>
+        <button class="shift-btn" id="shift-btn" type="button" aria-expanded="false">1</button>
+        <div class="dropdown" id="shift-dropdown" role="menu">
+          <button class="shift-option" type="button" data-shift="1">1</button>
+          <button class="shift-option" type="button" data-shift="2">2</button>
+          <button class="shift-option" type="button" data-shift="3">3</button>
+          <button class="shift-option" type="button" data-shift="4">4</button>
+        </div>
+      </div>
+    </div>
+
+    <section class="calendar-card" aria-label="Календарь">
+      <div class="calendar-header">
+        <div class="nav-group">
+          <button class="nav-btn" id="prev-month" type="button" aria-label="Предыдущий месяц">‹</button>
+          <button class="today-btn" id="today-btn" type="button">Сегодня</button>
+        </div>
+        <h1 class="month-title" id="month-title">Декабрь 2026</h1>
+        <div class="nav-group">
+          <button class="nav-btn" id="next-month" type="button" aria-label="Следующий месяц">›</button>
+        </div>
+      </div>
+
+      <div class="weekdays">
+        <div class="weekday">Пн</div>
+        <div class="weekday">Вт</div>
+        <div class="weekday">Ср</div>
+        <div class="weekday">Чт</div>
+        <div class="weekday">Пт</div>
+        <div class="weekday weekend">Сб</div>
+        <div class="weekday weekend">Вс</div>
+      </div>
+
+      <div class="days-grid" id="days-grid"></div>
+
+      <div class="selected-info" id="selected-info">
+        <strong id="selected-date-text">—</strong>
+        <span>Смены добавим следующим шагом</span>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const tg = window.Telegram && window.Telegram.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      if (typeof tg.setBackgroundColor === "function") tg.setBackgroundColor("#ffffff");
+      if (typeof tg.setHeaderColor === "function") tg.setHeaderColor("#ffffff");
+    }
+
+    // --- Выбор смены (1-4) ---
+    const SHIFT_KEY = "zavod_shift_number";
+    const picker = document.getElementById("shift-picker");
+    const shiftBtn = document.getElementById("shift-btn");
+    const dropdown = document.getElementById("shift-dropdown");
+    const shiftOptions = Array.from(document.querySelectorAll(".shift-option"));
+
+    function normalizeShift(val) {
+      const n = Number(val);
+      return [1, 2, 3, 4].includes(n) ? String(n) : "1";
+    }
+
+    function setShift(val, save = true) {
+      const clean = normalizeShift(val);
+      shiftBtn.textContent = clean;
+      shiftOptions.forEach((opt) => {
+        opt.classList.toggle("active", opt.dataset.shift === clean);
+      });
+      if (!save) return;
+      try { localStorage.setItem(SHIFT_KEY, clean); } catch (_) {}
+      if (tg && tg.CloudStorage) {
+        tg.CloudStorage.setItem(SHIFT_KEY, clean, () => {});
+      }
+    }
+
+    const savedShift = (() => {
+      try { return localStorage.getItem(SHIFT_KEY); } catch (_) { return null; }
+    })();
+    setShift(savedShift || "1", false);
+
+    if (tg && tg.CloudStorage) {
+      tg.CloudStorage.getItem(SHIFT_KEY, (err, value) => {
+        if (!err && value) setShift(value, false);
+      });
+    }
+
+    shiftBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const open = !dropdown.classList.contains("open");
+      dropdown.classList.toggle("open", open);
+      shiftBtn.setAttribute("aria-expanded", String(open));
+    });
+
+    shiftOptions.forEach((opt) => {
+      opt.addEventListener("click", (e) => {
+        e.stopPropagation();
+        setShift(opt.dataset.shift, true);
+        dropdown.classList.remove("open");
+        shiftBtn.setAttribute("aria-expanded", "false");
+      });
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!picker.contains(e.target)) {
+        dropdown.classList.remove("open");
+        shiftBtn.setAttribute("aria-expanded", "false");
+      }
+    });
+
+    // --- Календарь ---
+    const monthTitle = document.getElementById("month-title");
+    const daysGrid = document.getElementById("days-grid");
+    const prevBtn = document.getElementById("prev-month");
+    const nextBtn = document.getElementById("next-month");
+    const todayBtn = document.getElementById("today-btn");
+    const selectedDateText = document.getElementById("selected-date-text");
+
+    const now = new Date();
+    let viewYear = now.getFullYear();
+    let viewMonth = now.getMonth();
+    let selectedDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+    function isSameDay(a, b) {
+      return (
+        a.getFullYear() === b.getFullYear() &&
+        a.getMonth() === b.getMonth() &&
+        a.getDate() === b.getDate()
+      );
+    }
+
+    function formatSelectedDate(d) {
+      return d.toLocaleDateString("ru-RU", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+      });
+    }
+
+    function renderCalendar() {
+      const label = new Date(viewYear, viewMonth, 1).toLocaleDateString("ru-RU", {
+        month: "long",
+        year: "numeric"
+      });
+      monthTitle.textContent = label;
+
+      const firstDayOfMonth = new Date(viewYear, viewMonth, 1);
+      const startOffset = (firstDayOfMonth.getDay() + 6) % 7; // Пн = 0 ... Вс = 6
+      const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+      const daysInPrevMonth = new Date(viewYear, viewMonth, 0).getDate();
+
+      const totalCells = startOffset + daysInMonth <= 35 ? 35 : 42;
+      daysGrid.innerHTML = "";
+
+      for (let i = 0; i < totalCells; i++) {
+        let cellDate;
+        let isOtherMonth = false;
+
+        if (i < startOffset) {
+          const day = daysInPrevMonth - startOffset + i + 1;
+          cellDate = new Date(viewYear, viewMonth - 1, day);
+          isOtherMonth = true;
+        } else if (i >= startOffset + daysInMonth) {
+          const day = i - (startOffset + daysInMonth) + 1;
+          cellDate = new Date(viewYear, viewMonth + 1, day);
+          isOtherMonth = true;
+        } else {
+          const day = i - startOffset + 1;
+          cellDate = new Date(viewYear, viewMonth, day);
+        }
+
+        const dayOfWeek = (i % 7); // 5 = Сб, 6 = Вс
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "day-cell";
+        if (isOtherMonth) btn.classList.add("other-month");
+        if (dayOfWeek >= 5) btn.classList.add("weekend");
+        if (isSameDay(cellDate, now)) btn.classList.add("today");
+        if (isSameDay(cellDate, selectedDate)) btn.classList.add("selected");
+
+        btn.innerHTML = `<span class="day-num">${cellDate.getDate()}</span><span class="day-slot"></span>`;
+        btn.addEventListener("click", () => {
+          selectedDate = cellDate;
+          viewYear = cellDate.getFullYear();
+          viewMonth = cellDate.getMonth();
+          renderCalendar();
+        });
+
+        daysGrid.appendChild(btn);
+      }
+
+      selectedDateText.textContent = formatSelectedDate(selectedDate);
+    }
+
+    prevBtn.addEventListener("click", () => {
+      viewMonth -= 1;
+      if (viewMonth < 0) {
+        viewMonth = 11;
+        viewYear -= 1;
+      }
+      renderCalendar();
+    });
+
+    nextBtn.addEventListener("click", () => {
+      viewMonth += 1;
+      if (viewMonth > 11) {
+        viewMonth = 0;
+        viewYear += 1;
+      }
+      renderCalendar();
+    });
+
+    todayBtn.addEventListener("click", () => {
+      viewYear = now.getFullYear();
+      viewMonth = now.getMonth();
+      selectedDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      renderCalendar();
+    });
+
+    renderCalendar();
+  </script>
+</body>
+</html>
