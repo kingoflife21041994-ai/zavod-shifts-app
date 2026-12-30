@@ -179,6 +179,8 @@ body {
 }
 
 .day-num {
+  position: relative;
+  z-index: 1;
   width: 28px;
   height: 28px;
   border-radius: 50%;
@@ -193,6 +195,42 @@ body {
 .day-cell.other-month .day-num {
   color: var(--other-month);
   font-weight: 500;
+}
+
+.holiday-ring {
+  position: absolute;
+  inset: -4px -6px;
+  width: calc(100% + 12px);
+  height: calc(100% + 8px);
+  pointer-events: none;
+  overflow: visible;
+  z-index: -1;
+}
+
+.holiday-ring path {
+  fill: none;
+  stroke: #dc2626;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 220;
+  stroke-dashoffset: 220;
+  opacity: 0.92;
+  animation: drawPencilCircle 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes drawPencilCircle {
+  0% {
+    stroke-dashoffset: 220;
+    opacity: 0.4;
+  }
+  15% {
+    opacity: 0.95;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0.92;
+  }
 }
 
 .day-pill {
@@ -287,5 +325,10 @@ body {
   .arrow-prev svg,
   .arrow-next svg {
     animation: none;
+  }
+
+  .holiday-ring path {
+    animation: none;
+    stroke-dashoffset: 0;
   }
 }
