@@ -7,10 +7,12 @@
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg: #0f172a;
-      --panel: #1e293b;
-      --text: #f8fafc;
-      --accent: #38bdf8;
+      --bg: #ffffff;
+      --panel: #ffffff;
+      --text: #111827;
+      --border: #d1d5db;
+      --hover: #f3f4f6;
+      --active-bg: #e5e7eb;
     }
     * { box-sizing: border-box; }
     body {
@@ -22,107 +24,73 @@
     header {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      padding: 14px 16px;
+      justify-content: flex-end;
+      padding: 12px 16px;
       background: var(--panel);
-      border-bottom: 1px solid rgba(255,255,255,0.08);
+      border-bottom: 1px solid var(--border);
     }
-    .shift-title { font-size: 18px; font-weight: 600; }
-    #shift-btn {
-      min-width: 48px;
-      height: 36px;
-      border-radius: 10px;
-      border: 1px solid var(--accent);
-      background: rgba(56, 189, 248, 0.14);
+    .shift-picker {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .shift-label {
+      font-size: 17px;
+      font-weight: 500;
       color: var(--text);
-      font-size: 18px;
-      font-weight: 700;
+    }
+    #shift-btn {
+      min-width: 44px;
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 17px;
+      font-weight: 600;
       cursor: pointer;
     }
-    .drawer {
-      overflow: hidden;
-      max-height: 0;
-      transition: max-height 0.25s ease, padding 0.25s ease;
+    .dropdown {
+      display: none;
+      position: absolute;
+      top: calc(100% + 6px);
+      right: 0;
+      min-width: 64px;
       background: var(--panel);
-      padding: 0 16px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+      padding: 4px;
+      z-index: 20;
     }
-    .drawer.open {
-      max-height: 140px;
-      padding: 14px 16px;
-      border-bottom: 1px solid rgba(255,255,255,0.08);
-    }
-    .drawer-labels {
+    .dropdown.open {
       display: flex;
-      justify-content: space-between;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .shift-option {
+      border: 0;
+      background: transparent;
+      color: var(--text);
       font-size: 16px;
       font-weight: 600;
-      margin-bottom: 8px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      text-align: center;
+      cursor: pointer;
     }
-    input[type="range"] {
-      width: 100%;
-      accent-color: var(--accent);
-      height: 28px;
+    .shift-option:hover {
+      background: var(--hover);
+    }
+    .shift-option.active {
+      background: var(--active-bg);
     }
   </style>
 </head>
 <body>
   <header>
-    <span class="shift-title">Смена</span>
-    <button id="shift-btn" type="button">1</button>
-  </header>
-
-  <div id="drawer" class="drawer">
-    <div class="drawer-labels">
-      <span>1</span><span>2</span><span>3</span><span>4</span>
-    </div>
-    <input id="shift-slider" type="range" min="1" max="4" step="1" value="1" />
-  </div>
-
-  <script>
-    const tg = window.Telegram && window.Telegram.WebApp;
-    if (tg) {
-      tg.ready();
-      tg.expand();
-    }
-
-    const STORAGE_KEY = "zavod_shift_number";
-    const btn = document.getElementById("shift-btn");
-    const drawer = document.getElementById("drawer");
-    const slider = document.getElementById("shift-slider");
-
-    function normalizeShift(val) {
-      const n = Number(val);
-      return [1, 2, 3, 4].includes(n) ? String(n) : "1";
-    }
-
-    function applyShift(val) {
-      const clean = normalizeShift(val);
-      btn.textContent = clean;
-      slider.value = clean;
-      try { localStorage.setItem(STORAGE_KEY, clean); } catch (_) {}
-      if (tg && tg.CloudStorage) {
-        tg.CloudStorage.setItem(STORAGE_KEY, clean, () => {});
-      }
-    }
-
-    const savedLocal = (() => {
-      try { return localStorage.getItem(STORAGE_KEY); } catch (_) { return null; }
-    })();
-    applyShift(savedLocal || "1");
-
-    if (tg && tg.CloudStorage) {
-      tg.CloudStorage.getItem(STORAGE_KEY, (err, value) => {
-        if (!err && value) applyShift(value);
-      });
-    }
-
-    btn.addEventListener("click", () => {
-      drawer.classList.toggle("open");
-    });
-
-    slider.addEventListener("input", () => {
-      applyShift(slider.value);
-    });
-  </script>
-</body>
-</html>
+    <div class="shift-picker" id="shift-picker">
+      <span class="shift-label">Смена</span>
+      <button id="shift-btn" type="button" aria
