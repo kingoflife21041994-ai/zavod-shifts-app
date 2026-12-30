@@ -26,6 +26,35 @@ const SHIFT_OFFSETS = {
   "4": 0  // эталон из декабрьского графика (1 дек 2026: Ночь)
 };
 
+const BY_HOLIDAYS = {
+  "01-01": "Новый год",
+  "01-02": "Новый год",
+  "01-07": "Рождество Христово (православное)",
+  "03-08": "День женщин",
+  "05-01": "Праздник труда",
+  "05-09": "День Победы",
+  "07-03": "День Независимости Республики Беларусь",
+  "11-07": "День Октябрьской революции",
+  "12-25": "Рождество Христово (католическое)"
+};
+
+function getHolidayTitle(date) {
+  const mm = String(date.getMonth() + 1).padStart(2, "0");
+  const dd = String(date.getDate()).padStart(2, "0");
+  return BY_HOLIDAYS[`${mm}-${dd}`] || null;
+}
+
+function createHolidaySvg(delayMs = 0) {
+  return `
+    <svg class="holiday-ring" viewBox="0 0 84 56" aria-hidden="true">
+      <path
+        style="animation-delay: ${delayMs}ms"
+        d="M 44 5 C 66 4, 79 15, 78 29 C 77 44, 59 52, 39 51 C 17 50, 5 40, 6 26 C 7 13, 23 5, 48 6"
+      />
+    </svg>
+  `;
+}
+
 function getShiftInfo(date, shiftNumber) {
   const dayUtc = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate());
   const diffDays = Math.round((dayUtc - BASE_UTC) / 86400000);
@@ -140,6 +169,7 @@ function renderCalendar() {
     const m = cellDate.getMonth();
     const d = cellDate.getDate();
     const isRealToday = isTodayDate(y, m, d);
+    const holidayTitle = getHolidayTitle(cellDate);
 
     const info = getShiftInfo(cellDate, currentShift);
     const cell = document.createElement("div");
@@ -149,9 +179,15 @@ function renderCalendar() {
       cell.classList.add("today");
       cell.dataset.today = "1";
     }
+    if (holidayTitle) {
+      cell.classList.add("holiday");
+      cell.title = holidayTitle;
+    }
+
+    const ringHtml = holidayTitle ? createHolidaySvg((i % 7) * 60) : "";
 
     cell.innerHTML = `
-      <span class="day-num">${d}</span>
+      <span class="day-num">${d}${ringHtml}</span>
       <span class="day-pill">${info.label}</span>
     `;
 
