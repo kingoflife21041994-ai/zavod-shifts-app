@@ -50,8 +50,9 @@ body {
   font-weight: 700;
   text-transform: capitalize;
   color: var(--text);
-  min-width: 142px;
+  min-width: 148px;
   text-align: center;
+  white-space: nowrap;
 }
 
 .nav-btn {
@@ -151,6 +152,7 @@ body {
 
 .calendar-card {
   background: var(--bg);
+  touch-action: pan-y;
 }
 
 .weekdays {
@@ -211,31 +213,6 @@ body {
   font-weight: 500;
 }
 
-.day-cell.today .day-num,
-.day-cell.selected .day-num {
-  color: #ffffff;
-}
-
-.day-cell.today.type-morning .day-num,
-.day-cell.selected.type-morning .day-num {
-  background: var(--morning-bg);
-}
-
-.day-cell.today.type-night .day-num,
-.day-cell.selected.type-night .day-num {
-  background: var(--night-bg);
-}
-
-.day-cell.today.type-rest .day-num,
-.day-cell.selected.type-rest .day-num {
-  background: var(--rest-bg);
-}
-
-.day-cell.today.type-off .day-num,
-.day-cell.selected.type-off .day-num {
-  background: var(--off-bg);
-}
-
 .day-pill {
   width: 100%;
   max-width: 48px;
@@ -256,20 +233,3 @@ body {
 .type-night .day-pill   { background: var(--night-bg); }
 .type-rest .day-pill    { background: var(--rest-bg); }
 .type-off .day-pill     { background: var(--off-bg); }
-
-.selected-info {
-  margin-top: 14px;
-  padding: 12px 14px;
-  border-radius: 12px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 14px;
-  color: var(--text);
-}
-
-.selected-info .dot {
-  color: var(--muted);
-}
