@@ -2,6 +2,7 @@ const tg = window.Telegram && window.Telegram.WebApp;
 if (tg) {
   tg.ready();
   tg.expand();
+  if (typeof tg.disableVerticalSwipes === "function") tg.disableVerticalSwipes();
   if (typeof tg.setBackgroundColor === "function") tg.setBackgroundColor("#ffffff");
   if (typeof tg.setHeaderColor === "function") tg.setHeaderColor("#ffffff");
 }
@@ -47,14 +48,11 @@ const shiftBtnValue = document.getElementById("shift-btn-value");
 const dropdown = document.getElementById("shift-dropdown");
 const shiftOptions = Array.from(document.querySelectorAll(".shift-option"));
 
+const calendarCard = document.getElementById("calendar-card");
 const monthTitle = document.getElementById("month-title");
 const daysGrid = document.getElementById("days-grid");
 const prevBtn = document.getElementById("prev-month");
 const nextBtn = document.getElementById("next-month");
-
-const selectedDateText = document.getElementById("selected-date-text");
-const selectedShiftText = document.getElementById("selected-shift-text");
-const selectedTypeText = document.getElementById("selected-type-text");
 
 function normalizeShift(val) {
   const n = Number(val);
@@ -84,11 +82,28 @@ function isSameDay(a, b) {
   );
 }
 
-function renderCalendar() {
-  monthTitle.textContent = new Date(viewYear, viewMonth, 1).toLocaleDateString("ru-RU", {
+function formatMonthTitle(year, month) {
+  const raw = new Date(year, month, 1).toLocaleDateString("ru-RU", {
     month: "long",
     year: "numeric"
   });
+  return raw.replace(/\s*г\.?$/i, "").trim();
+}
+
+function changeMonth(delta) {
+  viewMonth += delta;
+  if (viewMonth < 0) {
+    viewMonth = 11;
+    viewYear -= 1;
+  } else if (viewMonth > 11) {
+    viewMonth = 0;
+    viewYear += 1;
+  }
+  renderCalendar();
+}
+
+function renderCalendar() {
+  monthTitle.textContent = formatMonthTitle(viewYear, viewMonth);
 
   const firstDay = new Date(viewYear, viewMonth, 1);
   const startOffset = (firstDay.getDay() + 6) % 7;
@@ -134,15 +149,33 @@ function renderCalendar() {
 
     daysGrid.appendChild(btn);
   }
-
-  const selInfo = getShiftInfo(selectedDate, currentShift);
-  selectedDateText.textContent = selectedDate.toLocaleDateString("ru-RU", {
-    day: "numeric",
-    month: "long"
-  });
-  selectedShiftText.textContent = `Смена ${currentShift}`;
-  selectedTypeText.textContent = selInfo.label;
 }
+
+let touchStartX = 0;
+let touchStartY = 0;
+
+calendarCard.addEventListener(
+  "touchstart",
+  (e) => {
+    if (!e.touches || e.touches.length !== 1) return;
+    touchStartX = e.touches[0].clientX;
+    touchStartY = e.touches[0].clientY;
+  },
+  { passive: true }
+);
+
+calendarCard.addEventListener(
+  "touchend",
+  (e) => {
+    if (!e.changedTouches || e.changedTouches.length !== 1) return;
+    const dx = e.changedTouches[0].clientX - touchStartX;
+    const dy = e.changedTouches[0].clientY - touchStartY;
+    if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+      changeMonth(dx < 0 ? 1 : -1);
+    }
+  },
+  { passive: true }
+);
 
 shiftBtn.addEventListener("click", (e) => {
   e.stopPropagation();
@@ -167,23 +200,8 @@ document.addEventListener("click", (e) => {
   }
 });
 
-prevBtn.addEventListener("click", () => {
-  viewMonth -= 1;
-  if (viewMonth < 0) {
-    viewMonth = 11;
-    viewYear -= 1;
-  }
-  renderCalendar();
-});
-
-nextBtn.addEventListener("click", () => {
-  viewMonth += 1;
-  if (viewMonth > 11) {
-    viewMonth = 0;
-    viewYear += 1;
-  }
-  renderCalendar();
-});
+prevBtn.addEventListener("click", () => changeMonth(-1));
+nextBtn.addEventListener("click", () => changeMonth(1));
 
 const savedLocal = (() => {
   try { return localStorage.getItem(SHIFT_KEY); } catch (_) { return null; }
