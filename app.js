@@ -6,9 +6,6 @@ if (tg) {
   if (typeof tg.setHeaderColor === "function") tg.setHeaderColor("#ffffff");
 }
 
-// 8-дневный цикл из твоего примера для 4-й смены (от 1 декабря 2026 — "Ночь"):
-// 1 дек: Ночь, 2 дек: Ночь, 3 дек: Отсып, 4 дек: Выход,
-// 5 дек: Выход, 6 дек: Утро, 7 дек: Утро, 8 дек: Выход
 const CYCLE = [
   { key: "night",   label: "Ночь"  },
   { key: "night",   label: "Ночь"  },
@@ -20,16 +17,8 @@ const CYCLE = [
   { key: "off",     label: "Выход" }
 ];
 
-// Базовая дата для 4-й смены: 1 декабря 2026 года (UTC, чтобы не мешали часовые пояса)
 const BASE_UTC = Date.UTC(2026, 11, 1);
-
-// Сдвиг по циклу для смен 1–4 (позже легко подправим под твои реальные смены)
-const SHIFT_OFFSETS = {
-  "1": 2,
-  "2": 4,
-  "3": 6,
-  "4": 0
-};
+const SHIFT_OFFSETS = { "1": 2, "2": 4, "3": 6, "4": 0 };
 
 function getShiftInfo(date, shiftNumber) {
   const dayUtc = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate());
@@ -39,7 +28,6 @@ function getShiftInfo(date, shiftNumber) {
   return CYCLE[idx];
 }
 
-// --- Состояние ---
 const SHIFT_KEY = "zavod_shift_number";
 let currentShift = "4";
 
@@ -48,7 +36,6 @@ let viewYear = now.getFullYear();
 let viewMonth = now.getMonth();
 let selectedDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
 
-// --- Элементы ---
 const picker = document.getElementById("shift-picker");
 const shiftBtn = document.getElementById("shift-btn");
 const shiftBtnValue = document.getElementById("shift-btn-value");
@@ -99,7 +86,7 @@ function renderCalendar() {
   });
 
   const firstDay = new Date(viewYear, viewMonth, 1);
-  const startOffset = (firstDay.getDay() + 6) % 7; // Пн = 0
+  const startOffset = (firstDay.getDay() + 6) % 7;
   const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
   const daysInPrevMonth = new Date(viewYear, viewMonth, 0).getDate();
   const totalCells = startOffset + daysInMonth <= 35 ? 35 : 42;
@@ -152,7 +139,6 @@ function renderCalendar() {
   selectedTypeText.textContent = selInfo.label;
 }
 
-// --- События ---
 shiftBtn.addEventListener("click", (e) => {
   e.stopPropagation();
   const open = !dropdown.classList.contains("open");
@@ -194,7 +180,6 @@ nextBtn.addEventListener("click", () => {
   renderCalendar();
 });
 
-// Загрузка сохранённой смены
 const savedLocal = (() => {
   try { return localStorage.getItem(SHIFT_KEY); } catch (_) { return null; }
 })();
