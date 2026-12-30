@@ -149,6 +149,10 @@ body {
   color: #1d4ed8;
 }
 
+.calendar-card {
+  background: var(--bg);
+}
+
 .weekdays {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
