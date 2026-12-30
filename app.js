@@ -40,7 +40,6 @@ let currentShift = "4";
 const now = new Date();
 let viewYear = now.getFullYear();
 let viewMonth = now.getMonth();
-let selectedDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
 
 const picker = document.getElementById("shift-picker");
 const shiftBtn = document.getElementById("shift-btn");
@@ -128,28 +127,47 @@ function renderCalendar() {
     }
 
     const info = getShiftInfo(cellDate, currentShift);
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = `day-cell type-${info.key}`;
-    if (isOtherMonth) btn.classList.add("other-month");
-    if (isSameDay(cellDate, now)) btn.classList.add("today");
-    if (isSameDay(cellDate, selectedDate)) btn.classList.add("selected");
+    const cell = document.createElement("div");
+    cell.className = `day-cell type-${info.key}`;
+    if (isOtherMonth) cell.classList.add("other-month");
+    if (isSameDay(cellDate, now)) cell.classList.add("today");
 
-    btn.innerHTML = `
+    cell.innerHTML = `
       <span class="day-num">${cellDate.getDate()}</span>
       <span class="day-pill">${info.label}</span>
     `;
 
-    btn.addEventListener("click", () => {
-      selectedDate = cellDate;
-      viewYear = cellDate.getFullYear();
-      viewMonth = cellDate.getMonth();
-      renderCalendar();
-    });
-
-    daysGrid.appendChild(btn);
+    daysGrid.appendChild(cell);
   }
 }
+
+// Запрет масштабирования щипком (iOS Safari / WebView)
+document.addEventListener("gesturestart", (e) => e.preventDefault(), { passive: false });
+document.addEventListener("gesturechange", (e) => e.preventDefault(), { passive: false });
+document.addEventListener("gestureend", (e) => e.preventDefault(), { passive: false });
+
+document.addEventListener(
+  "touchmove",
+  (e) => {
+    if (e.touches && e.touches.length > 1) {
+      e.preventDefault();
+    }
+  },
+  { passive: false }
+);
+
+let lastTouchEnd = 0;
+document.addEventListener(
+  "touchend",
+  (e) => {
+    const nowMs = Date.now();
+    if (nowMs - lastTouchEnd <= 300) {
+      e.preventDefault();
+    }
+    lastTouchEnd = nowMs;
+  },
+  { passive: false }
+);
 
 let touchStartX = 0;
 let touchStartY = 0;
